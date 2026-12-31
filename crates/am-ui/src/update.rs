@@ -29,8 +29,9 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// How long "later" lasts.
 const LATER: Duration = Duration::from_secs(24 * 60 * 60);
 /// How often a window left open asks again.
-/// GitHub answers 60 questions an hour to one address without a token.
-const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
+/// GitHub answers 60 questions an hour to one address without a token,
+/// and counts also those whose answer is that nothing changed.
+const EVERY: Duration = Duration::from_secs(5 * 60);
 /// What "later" wrote, in the data folder.
 const FILE: &str = "update.json";
 /// More lines of changes than these are not read.
@@ -696,12 +697,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_open_window_waits_six_hours_between_checks() {
+    fn an_open_window_waits_five_minutes_between_checks() {
         let now = Instant::now();
         let mut updater = Updater::default();
         assert!(!updater.due_at(now));
         updater.checked = Some(now);
-        let next = now + Duration::from_secs(21600);
+        let next = now + Duration::from_secs(300);
         assert!(!updater.due_at(next - Duration::from_secs(1)));
         assert!(updater.due_at(next));
         updater.in_flight = true;

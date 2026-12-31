@@ -1400,6 +1400,8 @@ pub struct App {
     debug: bool,
     stats: Option<LiveStats>,
     shuffle: bool,
+    /// Stable while a transition and its preload are being prepared.
+    shuffle_draw: usize,
     /// The queue in its own order, while shuffle is on.
     unshuffled: Option<Vec<Track>>,
     repeat: Repeat,
@@ -1698,6 +1700,7 @@ impl App {
             debug: config.ui.debug,
             stats: None,
             shuffle: if resume { session.shuffle } else { false },
+            shuffle_draw: rand::random(),
             unshuffled: if resume {
                 session.unshuffled.clone()
             } else {

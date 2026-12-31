@@ -31,6 +31,11 @@ impl GlassApp {
             widgets::empty_state(ui, title, text, app.dark);
             return;
         }
+        let artists = self.artist_tools(ui, app);
+        if artists.is_empty() {
+            widgets::empty_state(ui, tr("No Results"), "", app.dark);
+            return;
+        }
         let mut on_screen = Vec::new();
         let mut news = false;
         let spacing = std::mem::replace(&mut ui.spacing, 0.0);

@@ -368,7 +368,11 @@ impl GlassApp {
                 });
             }
             Page::Appearance => self.look_settings(ui, app, &app.config()),
-            Page::Playback => self.playback_settings(ui, app, &app.config()),
+            Page::Playback => {
+                let config = app.config();
+                self.playback_settings(ui, app, &config);
+                self.blocked_settings(ui, &config);
+            }
             Page::Quality => {
                 let config = app.config();
                 group(ui, "", |ui| {
@@ -525,6 +529,40 @@ impl GlassApp {
                 self.send(Message::SetSquareCovers(!config.ui.square_covers));
             }
             self.font_settings(ui, config);
+        });
+        self.sidebar_settings(ui, config);
+    }
+
+    /// Which pages the sidebar lists.
+    fn sidebar_settings(&mut self, ui: &mut Ui, config: &am_config::Config) {
+        use super::shell::HIDEABLE;
+        group(ui, tr("Sidebar"), |ui| {
+            let width = ui.available_width();
+            let inside = ui.allocate(vec2(width, 0.0));
+            let inside = Rect {
+                min: inside.min + PAD,
+                max: vec2(inside.min.x + width - PAD.x, ui.max_rect.max.y),
+            };
+            let (pressed, used) = ui.in_rect_sized("sidebar-pages", inside, |ui| {
+                let dark = ui.surface.text_color().r > 0.5;
+                let soft = ui.surface.secondary_color();
+                let text = tr("Press a page to hide it, or to bring it back.");
+                let style = TextStyle::new(12.5).wrap(ui.available_width());
+                let text = ui.layout_text(text, &style);
+                let line = ui.allocate(text.size);
+                ui.painter().text(line.min, &text, soft);
+                ui.space(spacing::MD);
+                let hidden = &config.ui.hidden_sidebar;
+                let labels: Vec<_> = HIDEABLE
+                    .iter()
+                    .map(|(key, label, _)| (tr(label), !hidden.contains(*key)))
+                    .collect();
+                super::library_tools::chips(ui, dark, &labels, usize::MAX)
+            });
+            ui.allocate(vec2(width, used.y + PAD.y * 2.0));
+            if let Some(index) = pressed {
+                self.send(Message::ToggleSidebarPage(HIDEABLE[index].0));
+            }
         });
     }
 

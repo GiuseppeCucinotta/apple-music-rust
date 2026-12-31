@@ -152,7 +152,7 @@ impl GlassApp {
                 self.effects_button(ui, app, "bar");
             }
             if show.queue && glyph_button(ui, Icon::Layers, 17.0, tr("Queue")) {
-                self.send(Message::Navigate(Screen::Queue));
+                self.toggle_queue(app);
             }
             if show.lyrics {
                 self.lyrics_button(ui, app);
@@ -246,7 +246,7 @@ impl GlassApp {
                 self.effects_button(ui, app, "bar");
             }
             if show.queue && glyph_button(ui, Icon::Layers, 17.0, tr("Queue")) {
-                self.send(Message::Navigate(Screen::Queue));
+                self.toggle_queue(app);
             }
             if show.lyrics {
                 self.lyrics_button(ui, app);

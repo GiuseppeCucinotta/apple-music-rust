@@ -50,6 +50,7 @@ impl App {
                 Task::batch(tasks)
             }
             Page::Appearance => {
+                self.services.config.lock().ui.hidden_sidebar.clear();
                 let theme = if ui.follow_system_theme {
                     Appearance::System
                 } else if ui.dark {
@@ -135,6 +136,7 @@ impl App {
                     current.preamp = audio.preamp;
                     current.preamp_fit = audio.preamp_fit;
                     current.even_volume = audio.even_volume;
+                    current.genre_equalizer = audio.genre_equalizer;
                     // SoundMsg::Effect would edit the current song's override.
                     current.effect = audio.effect;
                 }

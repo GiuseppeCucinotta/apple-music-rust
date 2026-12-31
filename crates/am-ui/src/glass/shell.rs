@@ -2,7 +2,7 @@
 
 use crate::lang::tr;
 use rust_glass::prelude::*;
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 use super::{logo, GlassApp, PlaylistDeletion};
 use crate::chrome::TITLE_BAR;
@@ -68,6 +68,52 @@ impl Entry {
             Self::Item { .. } | Self::Folder { .. } => ROW,
         }
     }
+}
+
+/// The pages that can be left out of the sidebar, as they are saved and named.
+/// Account and Settings stay: the way back is there.
+pub(super) const HIDEABLE: [(&str, &str, Screen); 15] = [
+    ("home", "Home", Screen::Home),
+    ("new", "New", Screen::Browse),
+    ("radio", "Radio", Screen::Radio),
+    ("search", "Search", Screen::Search),
+    ("recently-added", "Recently Added", Screen::RecentlyAdded),
+    ("favourites", "Favourites", Screen::Favourites),
+    ("history", "History", Screen::History),
+    ("albums", "Albums", Screen::Albums),
+    ("artists", "Artists", Screen::Artists),
+    ("songs", "Songs", Screen::Songs),
+    ("local-songs", "Local Songs", Screen::LocalSongs),
+    ("downloaded", "Downloaded", Screen::Downloaded),
+    ("add-song", "Add Song", Screen::ImportTrack),
+    ("my-stations", "My Stations", Screen::Stations),
+    ("create-playlist", "Create Playlist", Screen::NewPlaylist),
+];
+
+/// Leaves out the hidden pages, and the names left with nothing under them.
+/// The playlists keep theirs: their rows are added by the account.
+fn without_hidden(mut entries: Vec<Entry>, hidden: &BTreeSet<String>) -> Vec<Entry> {
+    if hidden.is_empty() {
+        return entries;
+    }
+    let gone = |screen: &Screen| {
+        HIDEABLE
+            .iter()
+            .any(|(key, _, page)| page == screen && hidden.contains(*key))
+    };
+    entries.retain(|entry| !matches!(entry, Entry::Item { screen, .. } if gone(screen)));
+    let mut index = 0;
+    while index < entries.len() {
+        let empty = matches!(entries[index], Entry::Header(section, _)
+            if section != SidebarSection::Playlists)
+            && matches!(entries.get(index + 1), None | Some(Entry::Header(..)));
+        if empty {
+            entries.remove(index);
+        } else {
+            index += 1;
+        }
+    }
+    entries
 }
 
 /// Reveal rows from the top. Scroll extent, highlight, painting and hit
@@ -289,6 +335,7 @@ impl GlassApp {
         });
 
         let entries = entries(ctx, app, &self.open_folders);
+        let entries = without_hidden(entries, &app.services.config.lock().ui.hidden_sidebar);
         // The native drag strip keeps its height even when the app scales down.
         let top = (top + logo::HEIGHT + 16.0).max(TITLE_BAR / ctx.zoom);
         let list = rect(0.0, top, SIDEBAR_WIDTH, (height - top - FOOTER).max(ROW));
@@ -1195,6 +1242,28 @@ mod disclosure_tests {
 
     #[tokio::test]
     #[ignore = "requires a GPU; writes previews under target/ui-previews"]
+    async fn hidden_pages_leave_the_sidebar_with_their_empty_section() {
+        use super::super::preview_tests::{preview_app, services};
+        let app = preview_app(services().await);
+        let state = app.app.lock();
+        let mut ctx = Context::default();
+        let hidden = ["radio", "downloaded", "add-song"].map(String::from);
+        let shown = without_hidden(
+            entries(&mut ctx, &state, &HashSet::new()),
+            &hidden.into_iter().collect(),
+        );
+        let has = |page: Screen| {
+            shown
+                .iter()
+                .any(|e| matches!(e, Entry::Item { screen, .. } if *screen == page))
+        };
+        assert!(has(Screen::Songs) && !has(Screen::Radio) && !has(Screen::Downloaded));
+        assert!(!shown
+            .iter()
+            .any(|e| matches!(e, Entry::Header(SidebarSection::Downloads, _))));
+    }
+
+    #[tokio::test]
     async fn sidebar_disclosures() {
         use super::super::preview_tests::{preview_app, services};
         use rust_glass::{headless::Headless, input::Event, App as _};

@@ -99,6 +99,7 @@ mod artists;
 mod artwork;
 mod artwork_inbox;
 mod big_player;
+mod blocking;
 mod card_motion;
 mod clock;
 mod collaborators;
@@ -114,6 +115,7 @@ mod home;
 mod icons;
 mod immersive;
 mod lastfm;
+mod library_tools;
 mod local_editor;
 mod locate;
 mod logo;
@@ -470,6 +472,7 @@ struct GlassApp {
     /// Recent requests for song artist and album IDs.
     links_requested: requests::Requests,
     playlist_view: crate::playlist_view::PlaylistView,
+    library_tools: library_tools::LibraryTools,
     smart_page: Option<Box<smart_playlists::Page>>,
     /// The playlist folders open in the sidebar.
     open_folders: HashSet<String>,
@@ -2194,6 +2197,7 @@ pub fn run(services: Arc<Services>, link: Option<String>) -> Result<(), String> 
             lastfm_form: None,
             links_requested: Default::default(),
             playlist_view: Default::default(),
+            library_tools: Default::default(),
             smart_page: None,
             open_folders: Default::default(),
             big_player: Default::default(),
@@ -2250,7 +2254,7 @@ pub(crate) mod preview_tests {
         }
     }
 
-    pub(super) fn track(index: usize) -> am_core::Track {
+    pub(crate) fn track(index: usize) -> am_core::Track {
         let titles = ["Velvet Lights", "Blue Hour", "Afterglow", "Night Drive"];
         am_core::Track {
             id: am_core::Id::new(format!("preview-{index}")),
@@ -2557,6 +2561,7 @@ pub(crate) mod preview_tests {
             lastfm_form: None,
             links_requested: Default::default(),
             playlist_view: Default::default(),
+            library_tools: Default::default(),
             smart_page: None,
             open_folders: Default::default(),
             big_player: Default::default(),
@@ -4152,6 +4157,7 @@ pub(crate) mod preview_tests {
             lastfm_form: None,
             links_requested: Default::default(),
             playlist_view: Default::default(),
+            library_tools: Default::default(),
             smart_page: None,
             open_folders: Default::default(),
             big_player: Default::default(),

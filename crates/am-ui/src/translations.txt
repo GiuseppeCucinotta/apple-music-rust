@@ -12550,6 +12550,210 @@ ru Ночной режим
 pt Madrugada
 ko 심야 모드
 
+Search in Songs
+it Cerca nei brani
+zh-Hans 在歌曲中搜索
+zh-Hant 在歌曲中搜尋
+ja 曲内を検索
+es Buscar en las canciones
+fr Rechercher dans les morceaux
+de In Titeln suchen
+ru Поиск в песнях
+pt Buscar nas músicas
+ko 노래에서 검색
+
+More
+it Altri
+zh-Hans 更多
+zh-Hant 更多
+ja もっと見る
+es Más
+fr Plus
+de Mehr
+ru Ещё
+pt Mais
+ko 더 보기
+
+Less
+it Meno
+zh-Hans 收起
+zh-Hant 顯示較少
+ja 閉じる
+es Menos
+fr Moins
+de Weniger
+ru Меньше
+pt Menos
+ko 접기
+
+Search in Albums
+it Cerca negli album
+zh-Hans 在专辑中搜索
+zh-Hant 在專輯中搜尋
+ja アルバム内を検索
+es Buscar en los álbumes
+fr Rechercher dans les albums
+de In Alben suchen
+ru Поиск в альбомах
+pt Buscar nos álbuns
+ko 앨범에서 검색
+
+Sidebar
+it Barra laterale
+zh-Hans 边栏
+zh-Hant 側邊欄
+ja サイドバー
+es Barra lateral
+fr Barre latérale
+de Seitenleiste
+ru Боковая панель
+pt Barra lateral
+ko 사이드바
+
+Press a page to hide it, or to bring it back.
+it Premi una pagina per nasconderla, o per rimetterla.
+zh-Hans 点按页面即可隐藏或恢复。
+zh-Hant 點一下頁面即可隱藏或還原。
+ja ページを押すと非表示、もう一度押すと再表示します。
+es Pulsa una página para ocultarla o recuperarla.
+fr Appuyez sur une page pour la masquer ou la rétablir.
+de Auf eine Seite klicken, um sie aus- oder wieder einzublenden.
+ru Нажмите на страницу, чтобы скрыть или вернуть её.
+pt Clique numa página para ocultá-la ou trazê-la de volta.
+ko 페이지를 눌러 숨기거나 다시 표시합니다.
+
+Allow in Stations Again
+it Consenti di nuovo nelle stazioni
+zh-Hans 重新允许在电台中播放
+zh-Hant 重新允許在電台中播放
+ja ステーションで再び許可
+es Permitir de nuevo en emisoras
+fr Réautoriser dans les stations
+de In Sendern wieder zulassen
+ru Снова разрешить на станциях
+pt Permitir novamente nas estações
+ko 스테이션에서 다시 허용
+
+Block from Stations
+it Blocca dalle stazioni
+zh-Hans 不在电台中播放
+zh-Hant 不在電台中播放
+ja ステーションでブロック
+es Bloquear en emisoras
+fr Bloquer dans les stations
+de In Sendern blockieren
+ru Не играть на станциях
+pt Bloquear nas estações
+ko 스테이션에서 차단
+
+Block {0}
+it Blocca {0}
+zh-Hans 屏蔽{0}
+zh-Hant 封鎖 {0}
+ja {0}をブロック
+es Bloquear a {0}
+fr Bloquer {0}
+de {0} blockieren
+ru Заблокировать: {0}
+pt Bloquear {0}
+ko {0} 차단
+
+Unblock {0}
+it Sblocca {0}
+zh-Hans 取消屏蔽{0}
+zh-Hant 解除封鎖 {0}
+ja {0}のブロックを解除
+es Desbloquear a {0}
+fr Débloquer {0}
+de {0} freigeben
+ru Разблокировать: {0}
+pt Desbloquear {0}
+ko {0} 차단 해제
+
+Unblock
+it Sblocca
+zh-Hans 取消屏蔽
+zh-Hant 解除封鎖
+ja ブロック解除
+es Desbloquear
+fr Débloquer
+de Freigeben
+ru Разблокировать
+pt Desbloquear
+ko 차단 해제
+
+Blocked from Stations
+it Bloccati nelle stazioni
+zh-Hans 电台屏蔽列表
+zh-Hant 電台封鎖清單
+ja ステーションのブロックリスト
+es Bloqueados en emisoras
+fr Bloqués dans les stations
+de In Sendern blockiert
+ru Заблокировано на станциях
+pt Bloqueados nas estações
+ko 스테이션에서 차단됨
+
+Nothing Blocked
+it Niente di bloccato
+zh-Hans 没有屏蔽任何内容
+zh-Hant 沒有封鎖任何項目
+ja ブロックした項目はありません
+es Nada bloqueado
+fr Rien de bloqué
+de Nichts blockiert
+ru Ничего не заблокировано
+pt Nada bloqueado
+ko 차단한 항목 없음
+
+Block a song or an artist from the menu of a song. Stations and similar songs leave them out, on this computer only.
+it Blocca un brano o un artista dal menu di un brano. Stazioni e brani simili li saltano, solo su questo computer.
+zh-Hans 在歌曲菜单中屏蔽歌曲或艺人。电台和相似歌曲会跳过它们，仅限本机。
+zh-Hant 在歌曲選單中封鎖歌曲或藝人。電台和相似歌曲會略過它們，僅限此電腦。
+ja 曲のメニューから曲やアーティストをブロックできます。ステーションと似ている曲で除外されます（このパソコンのみ）。
+es Bloquea una canción o un artista desde el menú de una canción. Las emisoras y las canciones similares los omiten, solo en este ordenador.
+fr Bloquez un morceau ou un artiste depuis le menu d’un morceau. Les stations et les morceaux similaires les ignorent, sur cet ordinateur seulement.
+de Titel oder Künstler im Menü eines Titels blockieren. Sender und ähnliche Titel lassen sie aus, nur auf diesem Computer.
+ru Заблокируйте песню или исполнителя в меню песни. Станции и похожие песни их пропускают, только на этом компьютере.
+pt Bloqueie uma música ou um artista no menu de uma música. Estações e músicas parecidas os ignoram, apenas neste computador.
+ko 노래 메뉴에서 노래나 아티스트를 차단하세요. 이 컴퓨터에서만 스테이션과 비슷한 노래에서 제외됩니다.
+
+Equalizer by Genre
+it Equalizzatore per genere
+zh-Hans 按流派均衡
+zh-Hant 依類型等化
+ja ジャンル別イコライザ
+es Ecualizador por género
+fr Égaliseur par genre
+de Equalizer nach Genre
+ru Эквалайзер по жанру
+pt Equalizador por gênero
+ko 장르별 이퀄라이저
+
+Experimental. Picks a preset from the genre of each song. Songs with an equalizer of their own keep it.
+it Sperimentale. Sceglie un preset in base al genere di ogni brano. I brani con un equalizzatore proprio lo mantengono.
+zh-Hans 实验功能。按每首歌的流派选择预设。自带均衡设置的歌曲保持不变。
+zh-Hant 實驗功能。依每首歌的類型選擇預設。自有等化設定的歌曲維持不變。
+ja 試験的な機能です。曲のジャンルに合わせてプリセットを選びます。独自の設定がある曲はそのままです。
+es Experimental. Elige un preajuste según el género de cada canción. Las canciones con ecualizador propio lo conservan.
+fr Expérimental. Choisit un préréglage selon le genre de chaque morceau. Les morceaux qui ont leur propre égaliseur le gardent.
+de Experimentell. Wählt eine Voreinstellung nach dem Genre jedes Titels. Titel mit eigenem Equalizer behalten ihn.
+ru Экспериментально. Подбирает пресет по жанру песни. Песни со своим эквалайзером сохраняют его.
+pt Experimental. Escolhe uma predefinição pelo gênero de cada música. Músicas com equalizador próprio o mantêm.
+ko 실험 기능입니다. 노래의 장르에 맞는 프리셋을 고릅니다. 자체 설정이 있는 노래는 그대로 둡니다.
+
+Search in Artists
+it Cerca negli artisti
+zh-Hans 在艺人中搜索
+zh-Hant 在藝人中搜尋
+ja アーティスト内を検索
+es Buscar en los artistas
+fr Rechercher dans les artistes
+de In Künstlern suchen
+ru Поиск в исполнителях
+pt Buscar nos artistas
+ko 아티스트에서 검색
+
 Collaborations
 it Collaborazioni
 zh-Hans 合作艺人

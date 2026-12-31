@@ -100,6 +100,9 @@ pub struct AudioConfig {
     /// Built-in DSP preset active alongside the equalizer curve.
     #[serde(skip_serializing_if = "EqualizerPreset::is_default")]
     pub equalizer_preset: EqualizerPreset,
+    /// Songs without an equalizer of their own get the one of their genre.
+    #[serde(skip_serializing_if = "is_off")]
+    pub genre_equalizer: bool,
     /// Every song as loud as the others.
     #[serde(skip_serializing_if = "is_off")]
     pub even_volume: bool,
@@ -221,6 +224,7 @@ impl Default for AudioConfig {
             equalizer_on: false,
             equalizer: [0.0; 10],
             equalizer_preset: EqualizerPreset::default(),
+            genre_equalizer: false,
             even_volume: false,
             preamp: 0.0,
             preamp_fit: false,
@@ -356,6 +360,28 @@ impl AutomixConfig {
     }
 }
 
+/// What stations and similar songs must leave out.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Blocked {
+    pub artists: Vec<String>,
+    pub songs: Vec<BlockedSong>,
+}
+
+impl Blocked {
+    pub fn is_empty(&self) -> bool {
+        self.artists.is_empty() && self.songs.is_empty()
+    }
+}
+
+/// A song by what it is called, the same in the library and in the catalogue.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BlockedSong {
+    pub title: String,
+    pub artist: String,
+}
+
 /// Library section.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -370,6 +396,9 @@ pub struct LibraryConfig {
     pub min_file_bytes: u64,
     /// Preferred bit depth for imported PCM files.
     pub import_sample_kind: SampleKind,
+    /// Written last: it is a table.
+    #[serde(skip_serializing_if = "Blocked::is_empty")]
+    pub blocked: Blocked,
 }
 
 impl Default for LibraryConfig {
@@ -390,6 +419,7 @@ impl Default for LibraryConfig {
                 "opus".into(),
             ],
             min_file_bytes: 4096,
+            blocked: Blocked::default(),
             import_sample_kind: SampleKind::S16,
         }
     }
@@ -599,6 +629,23 @@ pub struct SongSort {
     pub descending: bool,
 }
 
+/// What the Albums page is sorted by.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AlbumKey {
+    #[default]
+    Artist,
+    Title,
+    Added,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AlbumSort {
+    pub key: AlbumKey,
+    pub descending: bool,
+}
+
 /// Interface section.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -620,6 +667,11 @@ pub struct UiConfig {
     pub playlist_sort: std::collections::BTreeMap<String, String>,
     #[serde(skip_serializing_if = "is_default")]
     pub song_sort: SongSort,
+    #[serde(skip_serializing_if = "is_default")]
+    pub album_sort: AlbumSort,
+    /// Sidebar pages the listener doesn't use, by name.
+    #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub hidden_sidebar: std::collections::BTreeSet<String>,
     /// The large player had two looks. Files that still name one are read, and
     /// lose it when they are written.
     #[serde(skip_serializing, deserialize_with = "ignored")]
@@ -680,6 +732,8 @@ impl Default for UiConfig {
             row_height: 36.0,
             playlist_sort: Default::default(),
             song_sort: SongSort::default(),
+            album_sort: AlbumSort::default(),
+            hidden_sidebar: Default::default(),
             player_style: (),
             show_remaining_time: false,
             song_button: SongButton::default(),

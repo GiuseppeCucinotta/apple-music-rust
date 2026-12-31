@@ -57,8 +57,12 @@ impl GlassApp {
         self.song_tools(ui, app);
         ui.space(spacing::LG);
         let wait = app.library_wait(app.account_songs_read);
-        let none = tr("No Songs in the Library");
-        self.track_page(ui, app, &app.library.tracks, none, wait);
+        if app.library.tracks.is_empty() {
+            let none = tr("No Songs in the Library");
+            self.track_page(ui, app, &app.library.tracks, none, wait);
+        } else {
+            self.song_list(ui, app);
+        }
     }
 
     /// The songs added from this computer, newest first. With an account they
@@ -151,7 +155,7 @@ impl GlassApp {
                 app.dark,
             );
         } else {
-            self.draw_albums(ui, &app.library.albums, usize::MAX, metrics);
+            self.album_list(ui, app, metrics);
         }
     }
 
@@ -381,6 +385,9 @@ impl GlassApp {
             self.send(Message::TrackMenu(TrackMenuMessage::SuggestLess(Box::new(
                 track.clone(),
             ))));
+            close(ui);
+        }
+        if self.block_items(ui, app, track) {
             close(ui);
         }
         if ui

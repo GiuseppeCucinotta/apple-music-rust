@@ -34,6 +34,7 @@ const FADE: Duration = Duration::from_secs(8);
 #[derive(Debug, Clone)]
 pub enum SoundMsg {
     ToggleEqualizer,
+    ToggleGenreEqualizer,
     Equalizer(Gains),
     /// Flat 10-band EQ curve with the Late Night dynamic range compressor active.
     LateNight,
@@ -125,6 +126,35 @@ impl SongRules {
             stop: point(self.stop_ms),
         }
     }
+}
+
+/// The equalizer of `EQUALIZERS` that suits a genre, by the words Apple uses
+/// for it in English and the main European languages. The more precise names
+/// come first: "Classic Rock" is rock.
+pub(crate) fn genre_equalizer(genre: &str) -> Option<&'static str> {
+    const KINDS: [(&str, &[&str]); 10] = [
+        ("Hip-Hop", &["hip-hop", "hip hop", "rap"]),
+        ("R&B", &["r&b", "soul"]),
+        ("Rock", &["rock", "metal", "punk", "alternativ"]),
+        ("Jazz", &["jazz", "blues"]),
+        (
+            "Classical",
+            &["classica", "classique", "clásica", "klassik", "opera"],
+        ),
+        (
+            "Electronic",
+            &["electro", "elettron", "électro", "elektro", "techno"],
+        ),
+        ("Dance", &["dance", "house"]),
+        ("Latin", &["latin", "reggaeton"]),
+        ("Acoustic", &["folk", "acoustic", "singer", "cantaut"]),
+        ("Pop", &["pop"]),
+    ];
+    let genre = genre.to_lowercase();
+    KINDS
+        .iter()
+        .find(|(_, words)| words.iter().any(|word| genre.contains(word)))
+        .map(|(native, _)| *native)
 }
 
 /// The same for a song in the library, in the catalogue and in any album.
@@ -232,6 +262,13 @@ impl App {
     pub(crate) fn engine_rules(&self, id: &str) -> Rules {
         let song = self.rules_of(id);
         let mut rules = song.to_engine();
+        if rules.equalizer.is_none() && self.services.config.lock().audio.genre_equalizer {
+            let mut known = self.now.iter().chain(&self.queue);
+            let genre = known
+                .find(|track| track.id.0 == id)
+                .and_then(|track| track.info.genre.as_deref());
+            rules.equalizer = genre.and_then(genre_equalizer).and_then(preset);
+        }
         if let Some(ms) = self.sound.reached.get(id).filter(|_| song.remember) {
             rules.start = Some(Duration::from_millis(*ms));
         }
@@ -261,7 +298,7 @@ impl App {
         }
         let playing = self.now.as_ref().is_some_and(|now| now.id.0 == id);
         if playing && rules != before {
-            self.services.engine.set_rules(rules.to_engine());
+            self.services.engine.set_rules(self.engine_rules(id));
         }
         before
     }
@@ -327,6 +364,15 @@ impl App {
             SoundMsg::ToggleEqualizer => {
                 let audio = &mut self.services.config.lock().audio;
                 audio.equalizer_on = !audio.equalizer_on;
+            }
+            SoundMsg::ToggleGenreEqualizer => {
+                {
+                    let audio = &mut self.services.config.lock().audio;
+                    audio.genre_equalizer = !audio.genre_equalizer;
+                }
+                if let Some(id) = self.now.as_ref().map(|now| now.id.0.clone()) {
+                    self.services.engine.set_rules(self.engine_rules(&id));
+                }
             }
             SoundMsg::Equalizer(gains) => {
                 let audio = &mut self.services.config.lock().audio;
@@ -781,5 +827,41 @@ mod tests {
         assert!(!app.tone().late_night);
 
         app.services.engine.shutdown();
+    }
+}
+
+#[cfg(test)]
+mod genre_tests {
+    use super::*;
+
+    #[test]
+    fn genres_find_a_preset_that_exists() {
+        for (genre, expected) in [
+            ("Hip-Hop/Rap", "Hip-Hop"),
+            ("Classic Rock", "Rock"),
+            ("Classica", "Classical"),
+            ("K-Pop", "Pop"),
+            ("Elettronica", "Electronic"),
+            ("R&B/Soul", "R&B"),
+        ] {
+            let found = genre_equalizer(genre);
+            assert_eq!(found, Some(expected), "{genre}");
+            assert!(found.and_then(preset).is_some());
+        }
+        assert_eq!(genre_equalizer("Soundtrack"), None);
+    }
+
+    #[tokio::test]
+    async fn the_genre_counts_only_when_asked_for() {
+        let services = crate::glass::preview_tests::services().await;
+        let (mut app, _) = App::new(services);
+        let mut track = crate::glass::preview_tests::track(0);
+        track.info.genre = Some("Rock".into());
+        let id = track.id.0.clone();
+        app.queue = vec![track];
+        app.services.config.lock().audio.genre_equalizer = false;
+        assert_eq!(app.engine_rules(&id).equalizer, None);
+        app.services.config.lock().audio.genre_equalizer = true;
+        assert_eq!(app.engine_rules(&id).equalizer, preset("Rock"));
     }
 }

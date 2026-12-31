@@ -68,6 +68,14 @@ impl GlassApp {
             if switch(ui, tr("Even volume"), text, config.audio.even_volume) {
                 self.send(Message::Sound(SoundMsg::ToggleEven));
             }
+            let text = tr(
+                "Experimental. Picks a preset from the genre of each song. Songs with an \
+                 equalizer of their own keep it.",
+            );
+            let by_genre = config.audio.genre_equalizer;
+            if switch(ui, tr("Equalizer by Genre"), text, by_genre) {
+                self.send(Message::Sound(SoundMsg::ToggleGenreEqualizer));
+            }
             let on = config.audio.equalizer_on;
             let text = tr("Heard at once. Songs with an equalizer of their own keep it.");
             if switch(ui, tr("Equalizer"), text, on) {

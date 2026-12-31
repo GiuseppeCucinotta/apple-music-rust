@@ -255,6 +255,38 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_long_browse_sends_one_request_per_size_and_song() {
+        let services = services().await;
+        let mut view = preview_app(services.clone());
+        let state = view.app.clone();
+        let (send, mut receive) = tokio::sync::mpsc::unbounded_channel();
+        view.input = send;
+        let mut song = track(0);
+        let mut picture = song.artwork.take().unwrap();
+        for i in 0..2048 {
+            song.id = am_core::Id::new(format!("item-{i}"));
+            picture.url_template = format!("preview://missing-{i}/{{w}}/{{h}}");
+            for _ in 0..2 {
+                assert!(view.artwork(Some(&picture)).is_none());
+                assert!(view.large_artwork(Some(&picture)).is_none());
+                view.request_links(&state.lock(), &song);
+            }
+            assert!(matches!(
+                receive.try_recv(),
+                Ok(Message::PrefetchArtworks(_))
+            ));
+            assert!(matches!(receive.try_recv(), Ok(Message::LoadArtwork(_))));
+            assert!(
+                matches!(receive.try_recv(), Ok(Message::LoadTrackLinks(id)) if id == song.id.0)
+            );
+            assert!(receive.try_recv().is_err());
+        }
+        assert!(view.artwork_requested.borrow().len() <= 1024);
+        assert!(view.links_requested.len() <= 1024);
+        services.engine.shutdown();
+    }
+
+    #[tokio::test]
     async fn tall_cover_history_evicts_completed_entries_and_protects_pending_ones() {
         let services = services().await;
         let (mut app, _) = crate::App::new(services.clone());
